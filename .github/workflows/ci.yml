@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract module script
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text()
+          scripts = re.findall(r'<script type="module">(.*?)</script>', html, re.S)
+          if len(scripts) != 1:
+              raise SystemExit(f'Expected one module script, found {len(scripts)}')
+          Path('/tmp/loto-module.mjs').write_text(scripts[0])
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          node --check firebase-config.example.js
+          node --check /tmp/loto-module.mjs
+      - name: Validate JSON
+        run: python3 -m json.tool firebase.json > /dev/null

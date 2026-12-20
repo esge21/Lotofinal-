@@ -465,6 +465,7 @@
         </div>
     </div>
 
+    <script src="./firebase-config.js"></script>
     <!-- Module Firebase & Logique Multijoueur -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -478,7 +479,9 @@
          * CONFIGURATION FIREBASE
          * ----------------------------------------------------------------- */
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'grand-loto-francais';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const firebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config
+            ? (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config)
+            : null;
 
         let db = null;
         let auth = null;
@@ -747,7 +750,7 @@
             return doc(db, 'artifacts', appId, 'public', 'data', 'loto_rooms', code);
         }
         function playersColRef(code) {
-            return collection(db, 'artifacts', appId, 'public', 'data', `loto_players_${code}`);
+            return collection(db, 'artifacts', appId, 'public', 'data', 'loto_rooms', code, 'players');
         }
 
         /* -----------------------------------------------------------------
